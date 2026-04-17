@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle de thèse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-2: #EFECE6;
+    --text: #1A1916;
+    --text-muted: #7A7870;
+    --text-faint: #B0ADA5;
+    --accent: #2D5A3D;
+    --accent-light: #D6E8DB;
+    --accent-mid: #7FB89A;
+    --border: rgba(26,25,22,0.08);
+    --border-strong: rgba(26,25,22,0.16);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header row */
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 2px;
+    margin-bottom: 4px;
+  }
+  .header-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .header-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Main cycle card */
+  .main-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .main-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .cycle-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .cycle-number {
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .cycle-number span {
+    font-size: 20px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0;
+  }
+  .cycle-range {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  /* Progress */
+  .prog-track {
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+  .prog-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+  }
+  .prog-labels strong {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .stat-value small {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* Timeline card */
+  .timeline-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+  }
+  .timeline-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 12px;
+  }
+  .tl-segs {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 28px;
+  }
+  .tl-seg {
+    flex: 1;
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+    cursor: default;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+  .tl-seg.done { background: var(--accent-light); color: var(--accent); }
+  .tl-seg.active { background: var(--accent); color: #fff; }
+  .tl-seg.future { background: var(--surface-2); color: var(--text-faint); }
+  .tl-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-faint);
+  }
+
+  /* Overall progress */
+  .overall-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .overall-track {
+    flex: 1;
+    height: 3px;
+    background: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .overall-fill {
+    height: 100%;
+    background: var(--accent-mid);
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+  .overall-pct {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Refresh note */
+  .refresh-note {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-faint);
+    letter-spacing: 0.05em;
+    padding-bottom: 0.5rem;
+  }
+
+  @media (max-width: 360px) {
+    .cycle-number { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="widget">
+
+  <div class="header">
+    <span class="header-label">Suivi de thèse</span>
+    <span class="header-date" id="hdr-date"></span>
+  </div>
+
+  <div class="main-card">
+    <div class="cycle-eyebrow">Cycle en cours</div>
+    <div class="cycle-number" id="cycle-num">— <span>/ 8</span></div>
+    <div class="cycle-range" id="cycle-range">—</div>
+
+    <div class="prog-track">
+      <div class="prog-fill" id="cycle-fill" style="width:0%"></div>
+    </div>
+    <div class="prog-labels">
+      <span>Début du cycle</span>
+      <span><strong id="cycle-pct">0</strong>% écoulé</span>
+      <span>Fin du cycle</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-label">Jour du cycle</span>
+        <span class="stat-value" id="day-in-cycle">— <small>/ ~183</small></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Mois de thèse</span>
+        <span class="stat-value" id="month-in-phd">— <small>/ 48</small></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Jours restants cycle</span>
+        <span class="stat-value" id="days-left">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Mois restants thèse</span>
+        <span class="stat-value" id="months-left">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-card">
+    <div class="timeline-label">Vue d'ensemble · 8 cycles</div>
+    <div class="tl-segs" id="tl-segs"></div>
+    <div class="tl-ends">
+      <span>Jan 2026</span>
+      <span>Jan 2030</span>
+    </div>
+    <div class="overall-row">
+      <span class="overall-pct" id="overall-label">0% de la thèse</span>
+      <div class="overall-track">
+        <div class="overall-fill" id="overall-fill" style="width:0%"></div>
+      </div>
+      <span class="overall-pct" id="overall-end">Déc 2029</span>
+    </div>
+  </div>
+
+  <div class="refresh-note">Mis à jour à chaque chargement de la page</div>
+
+</div>
+
+<script>
+const START = new Date(2026, 0, 1);
+const TOTAL_MONTHS = 48;
+const CYCLE_MONTHS = 6;
+const NUM_CYCLES = 8;
+
+function addMonths(date, n) {
+  const d = new Date(date);
+  d.setMonth(d.getMonth() + n);
+  return d;
+}
+
+function daysBetween(a, b) {
+  return Math.floor((b - a) / 86400000);
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function fmtShort(d) {
+  return d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+}
+
+function run() {
+  const now = new Date();
+
+  // Header date
+  document.getElementById('hdr-date').textContent = fmtDate(now);
+
+  // Month elapsed in PhD (1-based)
+  const monthsDiff = (now.getFullYear() - START.getFullYear()) * 12 + (now.getMonth() - START.getMonth());
+  const monthInPhd = Math.min(Math.max(monthsDiff + 1, 1), TOTAL_MONTHS);
+
+  // Current cycle (0-indexed)
+  const cycleIdx = Math.min(Math.floor(monthsDiff / CYCLE_MONTHS), NUM_CYCLES - 1);
+  const cycleStart = addMonths(START, cycleIdx * CYCLE_MONTHS);
+  const cycleEnd = addMonths(START, (cycleIdx + 1) * CYCLE_MONTHS);
+  // cycleEnd is exclusive (first day of next cycle)
+  const cycleEndDisplay = new Date(cycleEnd.getTime() - 86400000); // last day
+
+  const dayInCycle = daysBetween(cycleStart, now) + 1;
+  const totalDaysInCycle = daysBetween(cycleStart, cycleEnd);
+  const daysLeft = Math.max(daysBetween(now, cycleEnd), 0);
+  const cyclePct = Math.min(Math.round((dayInCycle / totalDaysInCycle) * 100), 100);
+
+  const overallEnd = addMonths(START, TOTAL_MONTHS);
+  const totalDaysPhd = daysBetween(START, overallEnd);
+  const elapsedDaysPhd = daysBetween(START, now);
+  const overallPct = Math.min(Math.round((elapsedDaysPhd / totalDaysPhd) * 100), 100);
+  const monthsLeft = Math.max(TOTAL_MONTHS - monthInPhd, 0);
+
+  // Cycle number display
+  document.getElementById('cycle-num').innerHTML = `${cycleIdx + 1} <span>/ 8</span>`;
+  document.getElementById('cycle-range').textContent = `${fmtDate(cycleStart)} – ${fmtDate(cycleEndDisplay)}`;
+  document.getElementById('cycle-fill').style.width = cyclePct + '%';
+  document.getElementById('cycle-pct').textContent = cyclePct;
+  document.getElementById('day-in-cycle').innerHTML = `${dayInCycle} <small>/ ${totalDaysInCycle}</small>`;
+  document.getElementById('month-in-phd').innerHTML = `${monthInPhd} <small>/ 48</small>`;
+  document.getElementById('days-left').textContent = daysLeft + ' j';
+  document.getElementById('months-left').textContent = monthsLeft + ' mois';
+
+  // Timeline
+  const tl = document.getElementById('tl-segs');
+  for (let i = 0; i < NUM_CYCLES; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'tl-seg ' + (i < cycleIdx ? 'done' : i === cycleIdx ? 'active' : 'future');
+    seg.textContent = i + 1;
+    tl.appendChild(seg);
+  }
+
+  // Overall
+  document.getElementById('overall-fill').style.width = overallPct + '%';
+  document.getElementById('overall-label').textContent = overallPct + '% de la thèse';
+  document.getElementById('overall-end').textContent = fmtShort(new Date(2029, 11, 1));
+}
+
+run();
+</script>
+</body>
+</html>
